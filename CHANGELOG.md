@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/Scalr/runner/tree/0.7.1) (Unreleased)
+
+### Security
+- Rebuilt Git LFS v3.8.1 in all image variants with `github.com/klauspost/compress` v1.19.1 → v1.20.2. This fixes a panic when decoding zstd-compressed downloads ([CVE-2026-116591](https://www.cve.org/CVERecord?id=CVE-2026-116591)).
+
+[Full Changelog](https://github.com/Scalr/runner/compare/0.7.0...0.7.1)
+
 ## [0.7.0](https://github.com/Scalr/runner/tree/0.7.0) (2026-11-27)
 
 ### Changed
