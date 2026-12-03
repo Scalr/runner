@@ -1,5 +1,5 @@
 name: Release Runner Image
-run-name: Release ${{ inputs.version }} ${{ inputs.correlation_id }}
+run-name: Release ${{ inputs.version }}
 
 # Run on main after the PR that dates the CHANGELOG section merges. The workflow tags
 # the commit it runs on, so the tag and the images always come from the same commit.
@@ -9,10 +9,6 @@ on:
       version:
         description: Runner version without a `v` prefix (e.g. `0.6.5`).
         required: true
-        type: string
-      correlation_id:
-        description: Set by the release-management orchestrator to find this run.
-        required: false
         type: string
 
 permissions:
