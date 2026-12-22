@@ -234,7 +234,7 @@ def _latest_python_version(series: str) -> tuple[str, str]:
     return "", ""
 
 
-def get_debian_base_digest(image_ref: str) -> str:
+def get_image_digest(image_ref: str) -> str:
     """Resolve a Docker Hub image reference (e.g. "debian:trixie-slim") to
     its current manifest digest. Uses Docker Hub's anonymous v2 registry API.
     """
@@ -406,8 +406,22 @@ def main() -> int:
     bump(
         "debian_base_digest",
         "DEBIAN_BASE_DIGEST",
-        get_debian_base_digest(debian_image),
+        get_image_digest(debian_image),
         base.get("DEBIAN_BASE_DIGEST", ""),
+        changes,
+        section=SECTION_BASE,
+    )
+
+    # Same rule for the image that compiles git-lfs: refresh the digest, keep the tag.
+    golang_image = base.get("GOLANG_BUILD_IMAGE", "")
+    if not golang_image:
+        log.error(f"GOLANG_BUILD_IMAGE missing from {VERSIONS_FILE} ({SECTION_BASE})")
+        return 1
+    bump(
+        "golang_build_digest",
+        "GOLANG_BUILD_DIGEST",
+        get_image_digest(golang_image),
+        base.get("GOLANG_BUILD_DIGEST", ""),
         changes,
         section=SECTION_BASE,
     )
