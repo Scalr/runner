@@ -3,7 +3,9 @@
     "versions_base": {
       "default": {
         "DEBIAN_BASE_IMAGE": "debian:trixie-slim",
-        "DEBIAN_BASE_DIGEST": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0"
+        "DEBIAN_BASE_DIGEST": "sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0",
+        "GOLANG_BUILD_IMAGE": "golang:tip-bookworm",
+        "GOLANG_BUILD_DIGEST": "sha256:ee53d30d78ccf0c950006a4aa4168971d8786687b6217f2d20c9a5b20706ef56"
       }
     },
     "versions_full": {

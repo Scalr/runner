@@ -24,6 +24,10 @@ from pathlib import Path
 
 VERSIONS_FILE = Path("versions.json")
 README_FILE = Path("README.md")
+WORKFLOWS_DIR = Path(".github/workflows")
+
+# Images that the workflows run, written there as `<image>@<digest>`.
+WORKFLOW_IMAGES = ("moby/buildkit:buildx-stable-1", "tonistiigi/binfmt:latest")
 
 # Top-level variable names in versions.json:
 #   versions.json -> variable.<SECTION>.default.<KEY> = <value>
@@ -234,7 +238,7 @@ def _latest_python_version(series: str) -> tuple[str, str]:
     return "", ""
 
 
-def get_debian_base_digest(image_ref: str) -> str:
+def get_image_digest(image_ref: str) -> str:
     """Resolve a Docker Hub image reference (e.g. "debian:trixie-slim") to
     its current manifest digest. Uses Docker Hub's anonymous v2 registry API.
     """
@@ -268,6 +272,22 @@ def get_latest_python_info() -> tuple[str, str]:
 def get_latest_python39_info() -> tuple[str, str]:
     """Return (version, release) for the latest 3.9.x in python-build-standalone."""
     return _latest_python_version("3.9")
+
+
+def bump_workflow_image(image_ref: str, changes: list[tuple[str, str, str]]) -> None:
+    """Refresh the digest that the workflows pin for image_ref."""
+    latest = get_image_digest(image_ref)
+    pattern = re.compile(rf"(?<={re.escape(image_ref)}@)sha256:[0-9a-f]{{64}}")
+    pinned: set[str] = set()
+    for path in sorted(WORKFLOWS_DIR.glob("*.yaml")):
+        content = path.read_text()
+        pinned.update(pattern.findall(content))
+        path.write_text(pattern.sub(latest, content))
+    if not pinned:
+        log.warning(f"{image_ref}: no pinned digest found in {WORKFLOWS_DIR}")
+    for current in sorted(pinned - {latest}):
+        log.info(f"{image_ref}: {current} -> {latest}")
+        changes.append((image_ref, current, latest))
 
 
 # --- per-tool SHA refresh ---------------------------------------------------
@@ -406,11 +426,27 @@ def main() -> int:
     bump(
         "debian_base_digest",
         "DEBIAN_BASE_DIGEST",
-        get_debian_base_digest(debian_image),
+        get_image_digest(debian_image),
         base.get("DEBIAN_BASE_DIGEST", ""),
         changes,
         section=SECTION_BASE,
     )
+
+    # Same rule for the image that compiles git-lfs: refresh the digest, keep the tag.
+    golang_image = base.get("GOLANG_BUILD_IMAGE", "")
+    if not golang_image:
+        log.error(f"GOLANG_BUILD_IMAGE missing from {VERSIONS_FILE} ({SECTION_BASE})")
+        return 1
+    bump(
+        "golang_build_digest",
+        "GOLANG_BUILD_DIGEST",
+        get_image_digest(golang_image),
+        base.get("GOLANG_BUILD_DIGEST", ""),
+        changes,
+        section=SECTION_BASE,
+    )
+    for workflow_image in WORKFLOW_IMAGES:
+        bump_workflow_image(workflow_image, changes)
     bump(
         "kubectl",
         "KUBECTL_VERSION",
