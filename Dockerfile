@@ -25,10 +25,13 @@ FROM ${GOLANG_BUILD_IMAGE}@${GOLANG_BUILD_DIGEST} AS git-lfs-build
 SHELL ["/bin/bash", "-o", "pipefail", "-euxc"]
 
 ARG GIT_LFS_VERSION=v3.8.1
+# Commit of the tag above. Update both together.
+ARG GIT_LFS_COMMIT=a662a6dbfedf706cfa9fc7a5b7bcc7ba2e2c8a65
 
 RUN <<EOT
   git clone --depth 1 --branch "${GIT_LFS_VERSION}" https://github.com/git-lfs/git-lfs.git /git-lfs
   cd /git-lfs
+  test "$(git rev-parse HEAD)" = "${GIT_LFS_COMMIT}"
   GOFLAGS=-mod=mod go get \
     github.com/klauspost/compress@v1.20.2 \
     golang.org/x/crypto@v0.58.0 \

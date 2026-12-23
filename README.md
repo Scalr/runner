@@ -98,7 +98,7 @@ cache config) and [`versions.json`](./versions.json) (pinned tool versions
 and SHA256 checksums). `versions.json` is a native Docker Buildx Bake
 variable file containing three maps:
 
-- `versions_base` — Debian base image and digest (used by every target, including `-slim`)
+- `versions_base` — Debian base image, Go build image and their digests (used by every target, including `-slim`)
 - `versions_full` — extra tools layered on top for the full image (kubectl, gcloud, AWS CLI, Azure CLI, Scalr CLI, Python 3.15, AWS SSM Plugin)
 - `versions_python39` — Python 3.9 overrides merged on top of `versions_full` for the `-python39` image
 
@@ -149,6 +149,8 @@ the `versions_base`, `versions_full`, and `versions_python39` maps in
 [versions.json](./versions.json) (plus the [Included Tools](#included-tools)
 section of this README). For every tool it also refreshes the per-arch
 SHA256 checksums used by the Dockerfile to verify each download.
+It also refreshes the digests of the BuildKit and QEMU images that the
+workflows run.
 
 Requirements: `python3` (stdlib only, no `pip install` needed).
 
