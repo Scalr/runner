@@ -9,24 +9,29 @@
 #   - full: slim + Python + cloud CLIs + hardening (published as scalr/runner:<x.y.z>
 #           and scalr/runner:<x.y.z>-python39)
 #
-# DEBIAN_BASE_IMAGE, DEBIAN_BASE_DIGEST and other ARGs are supplied at build
+# DEBIAN_BASE_*, GOLANG_BUILD_* and other ARGs are supplied at build
 # time via bake (see docker-bake.hcl + versions.json). The skip directive
 # above silences BuildKit's check for ARGs in FROM without a default.
 
 ARG DEBIAN_BASE_IMAGE
 ARG DEBIAN_BASE_DIGEST
+ARG GOLANG_BUILD_IMAGE
+ARG GOLANG_BUILD_DIGEST
 
 # Custom git-lfs build, we rely on Wolfi's approach from
 # https://github.com/wolfi-dev/os/blob/main/git-lfs.yaml
-FROM golang:tip-bookworm AS git-lfs-build
+FROM ${GOLANG_BUILD_IMAGE}@${GOLANG_BUILD_DIGEST} AS git-lfs-build
 
 SHELL ["/bin/bash", "-o", "pipefail", "-euxc"]
 
 ARG GIT_LFS_VERSION=v3.8.1
+# Commit of the tag above. Update both together.
+ARG GIT_LFS_COMMIT=a662a6dbfedf706cfa9fc7a5b7bcc7ba2e2c8a65
 
 RUN <<EOT
   git clone --depth 1 --branch "${GIT_LFS_VERSION}" https://github.com/git-lfs/git-lfs.git /git-lfs
   cd /git-lfs
+  test "$(git rev-parse HEAD)" = "${GIT_LFS_COMMIT}"
   GOFLAGS=-mod=mod go get \
     github.com/klauspost/compress@v1.20.2 \
     golang.org/x/crypto@v0.58.0 \
